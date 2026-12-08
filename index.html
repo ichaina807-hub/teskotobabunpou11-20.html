@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan Irodori — Pink &amp; Kuning</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-width: 760px;
+    width: 100%;
+    padding: 30px;
+    position: relative;
+  }
+  h1 { font-size: 1.4em; color: #333; margin-bottom: 6px; text-align: center; }
+  .subtitle { text-align: center; color: #888; font-size: 0.85em; margin-bottom: 20px; }
+
+  .menu { text-align: center; }
+  .menu .btn { margin-top: 12px; }
+  .menu-desc { color: #666; font-size: 0.95em; margin-bottom: 8px; line-height: 1.6; }
+  .badge-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+  .badge {
+    background: #f0f2ff; color: #667eea; padding: 6px 14px; border-radius: 20px;
+    font-size: 0.85em; font-weight: 600;
+  }
+
+  .mode-explanation {
+    background: #f8f9ff; border-radius: 12px; padding: 14px 16px;
+    margin: 16px 0; text-align: left; font-size: 0.88em; line-height: 1.65;
+    color: #444; border-left: 4px solid #667eea;
+  }
+  .mode-explanation > strong { color: #667eea; display: block; margin-bottom: 8px; font-size: 0.95em; }
+  .mode-explanation .mode-item { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #dde1ff; }
+  .mode-explanation .mode-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .mode-explanation .mode-item strong { color: #333; }
+  .mode-explanation .mode-item small { display: block; color: #666; margin-top: 3px; }
+
+  .session-box {
+    background: #f8f9ff; border: 2px dashed #667eea; border-radius: 12px;
+    padding: 15px; margin: 15px 0; text-align: left;
+  }
+  .session-info { display: flex; align-items: center; gap: 8px; font-size: 0.95em; color: #444; flex-wrap: wrap;}
+  .session-info strong { color: #667eea; font-family: monospace; font-size: 1.1em; background: #e8ecff; padding: 2px 8px; border-radius: 6px;}
+  .session-btn { background: #667eea; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 0.85em; margin-top: 10px; width: 100%; font-weight: bold; transition: 0.2s;}
+  .session-btn:hover { background: #764ba2; }
+
+  .input-group { text-align: left; margin-bottom: 15px; }
+  .input-group label { display: block; font-size: 0.9em; font-weight: 600; color: #444; margin-bottom: 5px; }
+  .input-group input { 
+    width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1em; outline: none; transition: 0.2s;
+  }
+  .input-group input:focus { border-color: #667eea; box-shadow: 0 0 5px rgba(102,126,234,0.3); }
+
+  .progress-bar { height: 8px; background: #eee; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #667eea, #764ba2);
+    width: 0%; transition: width 0.3s ease;
+  }
+  .info-row {
+    display: flex; justify-content: space-between; font-size: 0.85em;
+    color: #666; margin-bottom: 12px; font-weight: 600;
+  }
+  .timer-box {
+    background: #fff3cd; color: #856404; padding: 4px 12px; border-radius: 20px;
+    font-weight: 700; font-size: 0.85em; transition: all 0.2s;
+  }
+  .timer-box.warning { background: #f8d7da; color: #721c24; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.08);} }
+
+  .question {
+    font-size: 1.05em; color: #222; margin-bottom: 20px; line-height: 1.75;
+    min-height: 60px; white-space: pre-line;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .option {
+    padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 12px;
+    cursor: pointer; transition: all 0.2s; font-size: 1em; color: #333;
+    background: #fafafa; text-align: left; display: flex; align-items: center; gap: 10px;
+  }
+  .option:hover:not(.disabled) { border-color: #667eea; background: #f0f2ff; transform: translateX(4px); }
+  .option .label { font-weight: 700; color: #667eea; min-width: 22px; }
+  .option.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+  .option.correct .label { color: #28a745; }
+  .option.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+  .option.wrong .label { color: #dc3545; }
+  .option.disabled { cursor: not-allowed; }
+  .option.selected { border-color: #667eea; background: #e8ecff; }
+
+  .feedback {
+    padding: 12px 14px; border-radius: 10px; font-weight: 600;
+    margin-bottom: 15px; display: none; text-align: left; line-height: 1.6;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #d4edda; color: #155724; }
+  .feedback.wrong { background: #f8d7da; color: #721c24; }
+  .feedback small { display: block; margin-top: 6px; font-weight: 400; opacity: 0.85; }
+
+  .btn {
+    width: 100%; padding: 14px; border: none; border-radius: 12px;
+    font-size: 1em; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(90deg, #667eea, #764ba2); color: #fff;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,0.4); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn.secondary { background: #eee; color: #333; }
+  .btn.secondary:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+  .btn-row { display: flex; gap: 10px; }
+
+  .result-screen { text-align: center; display: none; }
+  .result-screen.show { display: block; }
+  .score-big {
+    font-size: 3.5em; font-weight: 800;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin: 10px 0;
+  }
+  .result-detail { color: #666; margin-bottom: 20px; font-size: 1.05em; line-height: 1.6; }
+  .review-list { text-align: left; margin-top: 20px; max-height: 420px; overflow-y: auto; }
+  .review-item { padding: 12px; border-bottom: 1px solid #eee; font-size: 0.9em; }
+  .review-item.correct { border-left: 4px solid #28a745; }
+  .review-item.wrong { border-left: 4px solid #dc3545; }
+  .review-q { font-weight: 600; margin-bottom: 4px; color: #333; white-space: pre-line; }
+  .review-a { color: #666; font-size: 0.9em; }
+  .review-a .ok { color: #28a745; font-weight: 700; }
+  .review-a .no { color: #dc3545; font-weight: 700; }
+  .review-p {
+    color: #444; margin-top: 6px; font-size: 0.88em;
+    background: #f8f9ff; padding: 8px 10px; border-radius: 6px;
+    border-left: 3px solid #667eea;
+  }
+
+  .lb-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.92em; }
+  .lb-table th, .lb-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #eee; }
+  .lb-table th { background: #f0f2ff; color: #667eea; font-weight: 700; }
+  .lb-table tr:nth-child(1) td { font-weight: 700; color: #b8860b; }
+  .lb-empty { color: #999; text-align: center; padding: 30px; font-style: italic; }
+
+  .hidden { display: none !important; }
+
+  .countdown-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; justify-content: center; align-items: center;
+    background: linear-gradient(135deg, rgba(102,126,234,0.97) 0%, rgba(118,75,162,0.97) 100%);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    overflow: hidden;
+  }
+  .countdown-overlay::before {
+    content: ''; position: absolute; width: 140vmax; height: 140vmax;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.10) 0%, transparent 62%);
+    animation: countdownGlow 3.6s ease-in-out infinite;
+  }
+  @keyframes countdownGlow {
+    0%, 100% { transform: scale(1); opacity: 0.55; }
+    50%      { transform: scale(1.12); opacity: 0.9; }
+  }
+  .countdown-number {
+    position: relative;
+    font-family: 'Segoe UI', 'Hiragino Sans', sans-serif;
+    font-size: clamp(5rem, 24vw, 12rem);
+    font-weight: 900; line-height: 1; color: #fff;
+    text-shadow: 0 12px 45px rgba(0,0,0,0.35), 0 0 70px rgba(255,255,255,0.30);
+    user-select: none; will-change: transform, opacity;
+  }
+  .countdown-number.word {
+    font-size: clamp(2.6rem, 11vw, 5.5rem);
+    letter-spacing: 8px; padding-left: 8px;
+    background: linear-gradient(90deg, #ffffff 0%, #ffe680 55%, #ffd24d 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 10px 30px rgba(0,0,0,0.35));
+  }
+  .countdown-number.pop { animation: countdownPop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  @keyframes countdownPop {
+    0%   { transform: scale(0.30); opacity: 0; }
+    55%  { transform: scale(1.14); opacity: 1; }
+    78%  { transform: scale(0.98); }
+    100% { transform: scale(1);    opacity: 1; }
+  }
+  .countdown-hint {
+    position: absolute; bottom: 12%; width: 100%; text-align: center;
+    color: rgba(255,255,255,0.85); font-size: 0.95em; font-weight: 600;
+    letter-spacing: 1px; animation: hintFade 1.4s ease-in-out infinite;
+  }
+  @keyframes hintFade { 0%,100%{opacity:0.45;} 50%{opacity:1;} }
+
+  @media (max-width: 500px) {
+    .container { padding: 20px; }
+    h1 { font-size: 1.2em; }
+    .question { font-size: 1em; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="menu-screen" class="menu">
+    <h1>🇯🇵 Latihan Irodori Pink &amp; Kuning</h1>
+    <p class="subtitle" id="menu-subtitle">0 Soal • Referensi IRODORI</p>
+    
+    <div class="badge-row">
+      <span class="badge" id="timer-badge">⏱️ Min 30s</span>
+      <span class="badge">🔀 Soal Acak</span>
+      <span class="badge">🏆 Leaderboard</span>
+      <span class="badge">🔊 Suara</span>
+    </div>
+
+    <div class="session-box">
+      <div class="session-info">
+        🗂️ Sesi Aktif: <strong id="session-id-display">Memuat...</strong>
+      </div>
+      <p style="font-size: 0.8em; color: #666; margin-top: 8px;">
+        *Klik tombol di bawah untuk menyalin link sesi ini dan bagikan ke siswa. Semua laporan dari link ini akan dikelompokkan dalam 1 sesi.
+      </p>
+      <button class="session-btn" id="copy-session-btn">📋 Salin Link Sesi</button>
+    </div>
+
+    <div class="input-group">
+      <label>Nama Siswa</label>
+      <input type="text" id="student-name" placeholder="Masukkan nama lengkap..." />
+    </div>
+    <div class="input-group">
+      <label>Kelas</label>
+      <input type="text" id="student-class" placeholder="Contoh: X-A / XII IPA 1" />
+    </div>
+
+    <p class="menu-desc">Pilih mode di bawah ini:</p>
+
+    <div class="mode-explanation">
+      <strong>📖 Penjelasan Mode Latihan &amp; Ujian</strong>
+      <div class="mode-item">
+        <strong>🎯 Mode Latihan (Feedback Langsung)</strong>
+        <small>Setelah memilih jawaban, kamu langsung melihat apakah benar (✅) atau salah (❌), plus <b>penjelasan singkat (💡)</b> di bawahnya.</small>
+      </div>
+      <div class="mode-item">
+        <strong>📊 Mode Ujian (Hasil di Akhir)</strong>
+        <small>Jawaban <b>tidak</b> diberi feedback selama quiz. Skor dan review muncul setelah semua soal selesai.</small>
+      </div>
+      <div class="mode-item">
+        <strong>⏱️ Countdown 3-2-1-MULAI</strong>
+        <small>Setiap kali kamu memilih mode, akan muncul hitungan mundur <b>3 → 2 → 1 → MULAI</b> sebagai tanda quiz segera dimulai.</small>
+      </div>
+      <div class="mode-item">
+        <strong>📤 Laporan Otomatis</strong>
+        <small>Setelah selesai, nilai akan otomatis dikirim ke Google Sheets dan Email Guru.</small>
+      </div>
+    </div>
+
+    <button class="btn" id="start-normal-btn">🎯 Mode Latihan (Feedback Langsung)</button>
+    <button class="btn secondary" id="start-exam-btn">📊 Mode Ujian (Hasil di Akhir)</button>
+    <button class="btn secondary" id="show-lb-btn">🏆 Lihat Leaderboard</button>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="info-row">
+      <span id="progress-text">Soal 1 / 0</span>
+      <span id="timer-display" class="timer-box">⏱️ 30s</span>
+      <span id="score-text">Skor: 0</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="question" id="question-text"></div>
+    <div class="options" id="options-container"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn" id="next-btn" disabled>Lanjut →</button>
+  </div>
+
+  <div id="result-screen" class="result-screen">
+    <h1>🎉 Selesai!</h1>
+    <div class="score-big" id="final-score">0</div>
+    <p class="result-detail" id="final-detail"></p>
+    <p id="send-status" style="color: #667eea; font-weight: 600; font-size: 0.9em; margin-bottom: 10px;"></p>
+    <div class="review-list" id="review-list"></div>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn" id="restart-btn">🔄 Ulangi Quiz</button>
+      <button class="btn secondary" id="back-menu-btn">🏠 Menu</button>
+    </div>
+  </div>
+
+  <div id="lb-screen" class="hidden">
+    <h1>🏆 Leaderboard</h1>
+    <p class="subtitle">Top 10 skor terbaik (tersimpan di browser ini)</p>
+    <div id="lb-content"></div>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn secondary" id="clear-lb-btn">🗑️ Hapus Semua</button>
+      <button class="btn" id="lb-back-btn">🏠 Menu</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="countdown-overlay" class="countdown-overlay hidden">
+  <div class="countdown-number" id="countdown-number">3</div>
+  <div class="countdown-hint">Bersiap... がんばって！</div>
+</div>
+
+<script>
+// ============================================================
+// ====== KONFIGURASI ======
+// ============================================================
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzchFXTfmfn1RN43CHNqZ5Qa67nsHjiWtGZiud5F8vmJXBq81xsiJMb1yWlqXEGOe3URg/exec';
+
+const CONFIG = {
+  minTimePerQuestion: 30,
+  maxTimePerQuestion: 120,
+  timePerQuestion: 0,
+  shuffleQuestions: true,
+  shuffleOptions: false,
+  soundEnabled: true,
+  leaderboardKey: 'irodori_60_leaderboard_v1',
+  maxLeaderboard: 10,
+  examModeDefault: false
+};
+
+let studentName = "";
+let studentClass = "";
+
+// ============================================================
+// ====== LOGIKA SESI (PER LINK) ======
+// ============================================================
+function getSessionInfo() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlSesi = urlParams.get('sesi');
+  if (urlSesi) return urlSesi.replace(/[^a-zA-Z0-9_\-]/g, ''); 
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+  return `SESI-${dateStr}`;
+}
+let CURRENT_SESSION = getSessionInfo();
+
+// ============================================================
+// ====== PASSAGES (kosong — semua soal kotoba/kanji) =========
+// ============================================================
+const PASSAGES = {};
+
+// ============================================================
+// ====== RAW_QUESTIONS: 200 SOAL (Bab 11–20) ================
+// ============================================================
+const RAW_QUESTIONS = [
+  // ===== BAB 11 (1-20) =====
+  { id:1, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nTシャツ\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Kaos`,B:`Konser`,C:`Donat`,D:`Pisang`}, answer:'A', explanation:`Tシャツ = Kaos (Bab 11)` },
+  { id:2, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nKonser\n\nPilih bahasa Jepang yang benar.`, options:{A:`コンサート`,B:`ドーナツ`,C:`ミルク`,D:`みかん`}, answer:'A', explanation:`Konser = コンサート (Bab 11)` },
+  { id:3, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nトレーニングセンター\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Pusat Pelatihan`,B:`Hamburger`,C:`Susu`,D:`Jeruk`}, answer:'A', explanation:`トレーニングセンター = Pusat Pelatihan (Bab 11)` },
+  { id:4, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nDonat\n\nPilih bahasa Jepang yang benar.`, options:{A:`バナナ`,B:`ドーナツ`,C:`ハンバーガー`,D:`ミルク`}, answer:'B', explanation:`Donat = ドーナツ (Bab 11)` },
+  { id:5, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nハンバーガー\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Pisang`,B:`Susu`,C:`Hamburger`,D:`Kaos`}, answer:'C', explanation:`ハンバーガー = Hamburger (Bab 11)` },
+  { id:6, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nPisang\n\nPilih bahasa Jepang yang benar.`, options:{A:`バナナ`,B:`ミルク`,C:`いくつ`,D:`いつも`}, answer:'A', explanation:`Pisang = バナナ (Bab 11)` },
+  { id:7, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nミルク\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Jeruk`,B:`Susu`,C:`Anjing`,D:`Kaos Kaki`}, answer:'B', explanation:`ミルク = Susu (Bab 11)` },
+  { id:8, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBerapa Buah?\n\nPilih bahasa Jepang yang benar.`, options:{A:`いつも`,B:`だから`,C:`いくつ`,D:`どのくらい`}, answer:'C', explanation:`Berapa Buah? = いくつ (Bab 11)` },
+  { id:9, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nいつも\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Oleh Karena Itu`,B:`Selalu`,C:`Berapa Lama?`,D:`Jeruk`}, answer:'B', explanation:`いつも = Selalu (Bab 11)` },
+  { id:10, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nOleh Karena Itu\n\nPilih bahasa Jepang yang benar.`, options:{A:`だから`,B:`もうすぐ`,C:`みかん`,D:`犬(いぬ)`}, answer:'A', explanation:`Oleh Karena Itu = だから (Bab 11)` },
+  { id:11, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nどのくらい\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Jeruk`,B:`Sebentar Lagi`,C:`Berapa Lama?`,D:`Anjing`}, answer:'C', explanation:`どのくらい = Berapa Lama? (Bab 11)` },
+  { id:12, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nJeruk\n\nPilih bahasa Jepang yang benar.`, options:{A:`みかん`,B:`もうすぐ`,C:`犬(いぬ)`,D:`靴下(くつした)`}, answer:'A', explanation:`Jeruk = みかん (Bab 11)` },
+  { id:13, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nもうすぐ\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Anjing`,B:`Kaos Kaki`,C:`Saudara Kandung`,D:`Sebentar Lagi`}, answer:'D', explanation:`もうすぐ = Sebentar Lagi (Bab 11)` },
+  { id:14, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nAnjing\n\nPilih bahasa Jepang yang benar.`, options:{A:`犬(いぬ)`,B:`靴下(くつした)`,C:`兄弟(きょうだい)`,D:`半年(はんとし)`}, answer:'A', explanation:`Anjing = 犬(いぬ) (Bab 11)` },
+  { id:15, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n靴下(くつした)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Saudara Kandung`,B:`Setengah Tahun`,C:`Kaos Kaki`,D:`Amplop`}, answer:'C', explanation:`靴下(くつした) = Kaos Kaki (Bab 11)` },
+  { id:16, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nSaudara Kandung\n\nPilih bahasa Jepang yang benar.`, options:{A:`兄弟(きょうだい)`,B:`半年(はんとし)`,C:`封筒(ふうとう)`,D:`両親(りょうしん)`}, answer:'A', explanation:`Saudara Kandung = 兄弟(きょうだい) (Bab 11)` },
+  { id:17, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n半年(はんとし)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Amplop`,B:`Kedua Orang Tua`,C:`Setengah Tahun`,D:`Peserta Praktek`}, answer:'C', explanation:`半年(はんとし) = Setengah Tahun (Bab 11)` },
+  { id:18, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nAmplop\n\nPilih bahasa Jepang yang benar.`, options:{A:`封筒(ふうとう)`,B:`両親(りょうしん)`,C:`実習生(じっしゅうせい)`,D:`お姉さん(おねえさん)`}, answer:'A', explanation:`Amplop = 封筒(ふうとう) (Bab 11)` },
+  { id:19, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n送ります(おくります)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Beristirahat Sebentar`,B:`Meninjau`,C:`Mengirim Surat`,D:`Berpuasa`}, answer:'C', explanation:`送ります = Mengirim Surat (Bab 11)` },
+  { id:20, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBerpuasa\n\nPilih bahasa Jepang yang benar.`, options:{A:`断食します(だんじきします)`,B:`食事します(しょくじします)`,C:`自習します(じしゅうします)`,D:`見学します(けんがくします)`}, answer:'A', explanation:`Berpuasa = 断食します (Bab 11)` },
+
+  // ===== BAB 12 (21-40) =====
+  { id:21, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nホテル\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Hotel`,B:`Cerita Cinta`,C:`Anggur Putih`,D:`Hujan`}, answer:'A', explanation:`ホテル = Hotel (Bab 12)` },
+  { id:22, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nCerita Cinta\n\nPilih bahasa Jepang yang benar.`, options:{A:`ラブストーリー`,B:`ワイン`,C:`ずっと`,D:`どちら`}, answer:'A', explanation:`Cerita Cinta = ラブストーリー (Bab 12)` },
+  { id:23, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nワイン\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Yang Mana`,B:`Anggur Putih`,C:`Hujan`,D:`Buah Kesemek`}, answer:'B', explanation:`ワイン = Anggur Putih (Bab 12)` },
+  { id:24, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nJauh Lebih / Terus-menerus\n\nPilih bahasa Jepang yang benar.`, options:{A:`ずっと`,B:`どちら`,C:`雨(あめ)`,D:`柿(かき)`}, answer:'A', explanation:`Jauh Lebih = ずっと (Bab 12)` },
+  { id:25, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nどちら\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Hujan`,B:`Yang Mana`,C:`Buah Pir`,D:`Muda`}, answer:'B', explanation:`どちら = Yang Mana (Bab 12)` },
+  { id:26, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nHujan\n\nPilih bahasa Jepang yang benar.`, options:{A:`雨(あめ)`,B:`柿(かき)`,C:`梨(なし)`,D:`若い(わかい)`}, answer:'A', explanation:`Hujan = 雨(あめ) (Bab 12)` },
+  { id:27, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n柿(かき)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Buah Pir`,B:`Muda`,C:`Buah Kesemek`,D:`Cepat`}, answer:'C', explanation:`柿(かき) = Buah Kesemek (Bab 12)` },
+  { id:28, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBuah Pir\n\nPilih bahasa Jepang yang benar.`, options:{A:`梨(なし)`,B:`若い(わかい)`,C:`早い(はやい)`,D:`曇り(くもり)`}, answer:'A', explanation:`Buah Pir = 梨(なし) (Bab 12)` },
+  { id:29, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n若い(わかい)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Cepat`,B:`Berawan`,C:`Muda`,D:`Perayaan`}, answer:'C', explanation:`若い = Muda (Bab 12)` },
+  { id:30, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nCepat\n\nPilih bahasa Jepang yang benar.`, options:{A:`早い(はやい)`,B:`曇り(くもり)`,C:`お祭り(おまつり)`,D:`花火(はなび)`}, answer:'A', explanation:`Cepat = 早い(はやい) (Bab 12)` },
+  { id:31, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n曇り(くもり)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Perayaan`,B:`Kembang Api`,C:`Berawan / Mendung`,D:`Melihat Bunga Sakura`}, answer:'C', explanation:`曇り = Berawan / Mendung (Bab 12)` },
+  { id:32, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nPerayaan / Festival\n\nPilih bahasa Jepang yang benar.`, options:{A:`お祭り(おまつり)`,B:`花火(はなび)`,C:`花見(はなみ)`,D:`季節(きせつ)`}, answer:'A', explanation:`Perayaan = お祭り(おまつり) (Bab 12)` },
+  { id:33, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n花火(はなび)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Melihat Bunga Sakura`,B:`Musim`,C:`Kembang Api`,D:`Pemandangan`}, answer:'C', explanation:`花火(はなび) = Kembang Api (Bab 12)` },
+  { id:34, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMelihat Bunga Sakura\n\nPilih bahasa Jepang yang benar.`, options:{A:`花見(はなみ)`,B:`季節(きせつ)`,C:`景色(けしき)`,D:`紅葉(もみじ)`}, answer:'A', explanation:`Melihat Bunga Sakura = 花見(はなみ) (Bab 12)` },
+  { id:35, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n季節(きせつ)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Pemandangan`,B:`Musim`,C:`Pohon Momiji`,D:`Karcis`}, answer:'B', explanation:`季節(きせつ) = Musim (Bab 12)` },
+  { id:36, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nPemandangan\n\nPilih bahasa Jepang yang benar.`, options:{A:`景色(けしき)`,B:`紅葉(もみじ)`,C:`切符(きっぷ)`,D:`便利(べんり)`}, answer:'A', explanation:`Pemandangan = 景色(けしき) (Bab 12)` },
+  { id:37, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n紅葉(もみじ)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Karcis`,B:`Praktis`,C:`Pohon Momiji`,D:`Baseball`}, answer:'C', explanation:`紅葉(もみじ) = Pohon Momiji (Bab 12)` },
+  { id:38, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nKarcis\n\nPilih bahasa Jepang yang benar.`, options:{A:`切符(きっぷ)`,B:`便利(べんり)`,C:`野球(やきゅう)`,D:`結婚式(けっこんしき)`}, answer:'A', explanation:`Karcis = 切符(きっぷ) (Bab 12)` },
+  { id:39, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n便利(べんり)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Baseball`,B:`Pesta Pernikahan`,C:`Praktis`,D:`Bumbu Masakan`}, answer:'C', explanation:`便利(べんり) = Praktis (Bab 12)` },
+  { id:40, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBaseball\n\nPilih bahasa Jepang yang benar.`, options:{A:`野球(やきゅう)`,B:`結婚式(けっこんしき)`,C:`調味料(ちょうみりょう)`,D:`ホテル`}, answer:'A', explanation:`Baseball = 野球(やきゅう) (Bab 12)` },
+
+  // ===== BAB 13 (41-60) =====
+  { id:41, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nスニーカー\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Sepatu Olahraga`,B:`Klub Olahraga`,C:`Tipe`,D:`Suatu Tempat`}, answer:'A', explanation:`スニーカー = Sepatu Olahraga (Bab 13)` },
+  { id:42, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nKlub Olahraga\n\nPilih bahasa Jepang yang benar.`, options:{A:`スポーツクラブ`,B:`タイプ`,C:`どこか`,D:`兎(うさぎ)`}, answer:'A', explanation:`Klub Olahraga = スポーツクラブ (Bab 13)` },
+  { id:43, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nタイプ\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Suatu Tempat`,B:`Kelinci`,C:`Tipe`,D:`Sesuatu`}, answer:'C', explanation:`タイプ = Tipe (Bab 13)` },
+  { id:44, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nSuatu Tempat\n\nPilih bahasa Jepang yang benar.`, options:{A:`どこか`,B:`兎(うさぎ)`,C:`何か(なにか)`,D:`給料(きゅうりょう)`}, answer:'A', explanation:`Suatu Tempat = どこか (Bab 13)` },
+  { id:45, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n兎(うさぎ)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Sesuatu`,B:`Gaji`,C:`Kelinci`,D:`Pengelasan`}, answer:'C', explanation:`兎(うさぎ) = Kelinci (Bab 13)` },
+  { id:46, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nSesuatu (Benda)\n\nPilih bahasa Jepang yang benar.`, options:{A:`何か(なにか)`,B:`給料(きゅうりょう)`,C:`溶接(ようせつ)`,D:`欲しい(ほしい)`}, answer:'A', explanation:`Sesuatu = 何か(なにか) (Bab 13)` },
+  { id:47, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n給料(きゅうりょう)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Pengelasan`,B:`Ingin`,C:`Gaji / Upah`,D:`Menjemput`}, answer:'C', explanation:`給料(きゅうりょう) = Gaji / Upah (Bab 13)` },
+  { id:48, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nPengelasan\n\nPilih bahasa Jepang yang benar.`, options:{A:`溶接(ようせつ)`,B:`欲しい(ほしい)`,C:`迎えます(むかえます)`,D:`疲れます(つかれます)`}, answer:'A', explanation:`Pengelasan = 溶接(ようせつ) (Bab 13)` },
+  { id:49, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n欲しい(ほしい)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Menjemput`,B:`Lelah`,C:`Ingin`,D:`Mengembalikan`}, answer:'C', explanation:`欲しい(ほしい) = Ingin (Bab 13)` },
+  { id:50, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMenjemput\n\nPilih bahasa Jepang yang benar.`, options:{A:`迎えます(むかえます)`,B:`疲れます(つかれます)`,C:`返します(かえします)`,D:`運動します(うんどうします)`}, answer:'A', explanation:`Menjemput = 迎えます (Bab 13)` },
+  { id:51, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n疲れます(つかれます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Mengembalikan`,B:`Olahraga`,C:`Lelah / Capek`,D:`Lulus Ujian`}, answer:'C', explanation:`疲れます = Lelah / Capek (Bab 13)` },
+  { id:52, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMengembalikan\n\nPilih bahasa Jepang yang benar.`, options:{A:`返します(かえします)`,B:`運動します(うんどうします)`,C:`合格します(ごうかくします)`,D:`貯金します(ちょきんします)`}, answer:'A', explanation:`Mengembalikan = 返します (Bab 13)` },
+  { id:53, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n運動します(うんどうします)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Lulus Ujian`,B:`Menabung`,C:`Olahraga`,D:`Mendaftar`}, answer:'C', explanation:`運動します = Olahraga (Bab 13)` },
+  { id:54, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nLulus Ujian\n\nPilih bahasa Jepang yang benar.`, options:{A:`合格します(ごうかくします)`,B:`貯金します(ちょきんします)`,C:`登録します(とうろくします)`,D:`スニーカー`}, answer:'A', explanation:`Lulus Ujian = 合格します (Bab 13)` },
+  { id:55, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n貯金します(ちょきんします)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Mendaftar`,B:`Sepatu Olahraga`,C:`Menabung`,D:`Klub Olahraga`}, answer:'C', explanation:`貯金します = Menabung (Bab 13)` },
+  { id:56, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMendaftar\n\nPilih bahasa Jepang yang benar.`, options:{A:`登録します(とうろくします)`,B:`スニーカー`,C:`スポーツクラブ`,D:`タイプ`}, answer:'A', explanation:`Mendaftar = 登録します (Bab 13)` },
+  { id:57, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nスニーカー\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Klub Olahraga`,B:`Tipe`,C:`Sepatu Olahraga`,D:`Kelinci`}, answer:'C', explanation:`スニーカー = Sepatu Olahraga (Bab 13)` },
+  { id:58, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nIngin\n\nPilih bahasa Jepang yang benar.`, options:{A:`欲しい(ほしい)`,B:`給料(きゅうりょう)`,C:`溶接(ようせつ)`,D:`兎(うさぎ)`}, answer:'A', explanation:`Ingin = 欲しい(ほしい) (Bab 13)` },
+  { id:59, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n迎えます(むかえます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Lelah`,B:`Menjemput`,C:`Mengembalikan`,D:`Olahraga`}, answer:'B', explanation:`迎えます = Menjemput (Bab 13)` },
+  { id:60, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nOlahraga\n\nPilih bahasa Jepang yang benar.`, options:{A:`運動します(うんどうします)`,B:`合格します(ごうかくします)`,C:`貯金します(ちょきんします)`,D:`登録します(とうろくします)`}, answer:'A', explanation:`Olahraga = 運動します (Bab 13)` },
+
+  // ===== BAB 14 (61-80) =====
+  { id:61, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nエアコン\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`AC`,B:`Bermain Ski`,C:`Bermain Skateboard`,D:`Paspor`}, answer:'A', explanation:`エアコン = AC (Bab 14)` },
+  { id:62, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBermain Ski\n\nPilih bahasa Jepang yang benar.`, options:{A:`スキーします`,B:`スケートします`,C:`パスポート`,D:`プール`}, answer:'A', explanation:`Bermain Ski = スキーします (Bab 14)` },
+  { id:63, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nスケートします\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Paspor`,B:`Kolam Renang`,C:`Bermain Skateboard`,D:`Ruang Locker`}, answer:'C', explanation:`スケートします = Bermain Skateboard (Bab 14)` },
+  { id:64, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nPaspor\n\nPilih bahasa Jepang yang benar.`, options:{A:`パスポート`,B:`プール`,C:`ロッカールーム`,D:`とび`}, answer:'A', explanation:`Paspor = パスポート (Bab 14)` },
+  { id:65, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nプール\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Ruang Locker`,B:`Rancang Bangunan`,C:`Kolam Renang`,D:`Perlahan-lahan`}, answer:'C', explanation:`プール = Kolam Renang (Bab 14)` },
+  { id:66, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nRuang Locker\n\nPilih bahasa Jepang yang benar.`, options:{A:`ロッカールーム`,B:`とび`,C:`ゆっくり`,D:`塩(しお)`}, answer:'A', explanation:`Ruang Locker = ロッカールーム (Bab 14)` },
+  { id:67, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nとび\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Perlahan-lahan`,B:`Garam`,C:`Rancang Bangunan`,D:`Belokan`}, answer:'C', explanation:`とび = Rancang Bangunan (Bab 14)` },
+  { id:68, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nPerlahan-lahan\n\nPilih bahasa Jepang yang benar.`, options:{A:`ゆっくり`,B:`塩(しお)`,C:`角(かど)`,D:`隅(すみ)`}, answer:'A', explanation:`Perlahan-lahan = ゆっくり (Bab 14)` },
+  { id:69, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n塩(しお)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Belokan`,B:`Sudut`,C:`Garam`,D:`Istri (Sendiri)`}, answer:'C', explanation:`塩(しお) = Garam (Bab 14)` },
+  { id:70, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBelokan / Tikungan\n\nPilih bahasa Jepang yang benar.`, options:{A:`角(かど)`,B:`隅(すみ)`,C:`妻(つま)`,D:`家内(かない)`}, answer:'A', explanation:`Belokan = 角(かど) (Bab 14)` },
+  { id:71, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n妻(つま)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Istri (Orang Lain)`,B:`Bandara`,C:`Istri (Sendiri)`,D:`Masa Depan`}, answer:'C', explanation:`妻(つま) = Istri (Sendiri) (Bab 14)` },
+  { id:72, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nIstri (Orang Lain)\n\nPilih bahasa Jepang yang benar.`, options:{A:`奥さん(おくさん)`,B:`空港(くうこう)`,C:`将来(しょうらい)`,D:`息子(むすこ)`}, answer:'A', explanation:`Istri (Orang Lain) = 奥さん(おくさん) (Bab 14)` },
+  { id:73, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n空港(くうこう)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Masa Depan`,B:`Anak Laki-laki`,C:`Bandara`,D:`Peta`}, answer:'C', explanation:`空港(くうこう) = Bandara (Bab 14)` },
+  { id:74, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMasa Depan\n\nPilih bahasa Jepang yang benar.`, options:{A:`将来(しょうらい)`,B:`息子(むすこ)`,C:`地図(ちず)`,D:`朝礼(ちょうれい)`}, answer:'A', explanation:`Masa Depan = 将来(しょうらい) (Bab 14)` },
+  { id:75, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n覚えます(おぼえます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Berkata`,B:`Mengingat / Menghafal`,C:`Memanggil`,D:`Turun`}, answer:'B', explanation:`覚えます = Mengingat / Menghafal (Bab 14)` },
+  { id:76, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBerkata\n\nPilih bahasa Jepang yang benar.`, options:{A:`言います(いいます)`,B:`呼びます(よびます)`,C:`降ります(ふります)`,D:`持ちます(もちます)`}, answer:'A', explanation:`Berkata = 言います (Bab 14)` },
+  { id:77, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n呼びます(よびます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Turun (Hujan)`,B:`Membawa`,C:`Memanggil`,D:`Menunggu`}, answer:'C', explanation:`呼びます = Memanggil (Bab 14)` },
+  { id:78, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMenunggu\n\nPilih bahasa Jepang yang benar.`, options:{A:`待ちます(まちます)`,B:`話します(はなします)`,C:`曲がります(まがります)`,D:`手伝います(てつだいます)`}, answer:'A', explanation:`Menunggu = 待ちます (Bab 14)` },
+  { id:79, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n話します(はなします)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Berbelok`,B:`Membantu`,C:`Berbicara`,D:`Menjelaskan`}, answer:'C', explanation:`話します = Berbicara (Bab 14)` },
+  { id:80, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBersungguh-sungguh\n\nPilih bahasa Jepang yang benar.`, options:{A:`一生懸命(いっしょうけんめい)`,B:`説明します(しつめいします)`,C:`手伝います(てつだいます)`,D:`曲がります(まがります)`}, answer:'A', explanation:`Bersungguh-sungguh = 一生懸命 (Bab 14)` },
+
+  // ===== BAB 15 (81-100) =====
+  { id:81, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nアパート\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Apartemen`,B:`Ahli Mesin`,C:`Cangkir`,D:`Komputer`}, answer:'A', explanation:`アパート = Apartemen (Bab 15)` },
+  { id:82, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nAhli Mesin\n\nPilih bahasa Jepang yang benar.`, options:{A:`エンジニア`,B:`カップ`,C:`コンピュータ`,D:`ドア`}, answer:'A', explanation:`Ahli Mesin = エンジニア (Bab 15)` },
+  { id:83, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nカップ\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Komputer`,B:`Pintu`,C:`Cangkir / Gelas`,D:`Kawat`}, answer:'C', explanation:`カップ = Cangkir / Gelas (Bab 15)` },
+  { id:84, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nKomputer\n\nPilih bahasa Jepang yang benar.`, options:{A:`コンピュータ`,B:`ドア`,C:`ワイヤー`,D:`お菓子(おかし)`}, answer:'A', explanation:`Komputer = コンピュータ (Bab 15)` },
+  { id:85, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nドア\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Kawat`,B:`Makanan Ringan`,C:`Pintu`,D:`Tidak Apa-apa`}, answer:'C', explanation:`ドア = Pintu (Bab 15)` },
+  { id:86, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nKawat\n\nPilih bahasa Jepang yang benar.`, options:{A:`ワイヤー`,B:`お菓子(おかし)`,C:`かまいません`,D:`絵(え)`}, answer:'A', explanation:`Kawat = ワイヤー (Bab 15)` },
+  { id:87, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nお菓子(おかし)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Tidak Apa-apa`,B:`Gambar`,C:`Makanan Ringan`,D:`Suara`}, answer:'C', explanation:`お菓子 = Makanan Ringan (Bab 15)` },
+  { id:88, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nTidak Apa-apa / Tidak Masalah\n\nPilih bahasa Jepang yang benar.`, options:{A:`かまいません`,B:`絵(え)`,C:`声(こえ)`,D:`先(さき)`}, answer:'A', explanation:`Tidak Apa-apa = かまいません (Bab 15)` },
+  { id:89, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n絵(え)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Suara`,B:`Duluan`,C:`Gambar / Lukisan`,D:`Nanti`}, answer:'C', explanation:`絵(え) = Gambar / Lukisan (Bab 15)` },
+  { id:90, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nSuara (Manusia)\n\nPilih bahasa Jepang yang benar.`, options:{A:`声(こえ)`,B:`先(さき)`,C:`後で(あとで)`,D:`細い(ほそい)`}, answer:'A', explanation:`Suara = 声(こえ) (Bab 15)` },
+  { id:91, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n細い(ほそい)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Gemuk`,B:`Panjang`,C:`Kurus / Langsing`,D:`Dokter`}, answer:'C', explanation:`細い = Kurus / Langsing (Bab 15)` },
+  { id:92, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nGemuk\n\nPilih bahasa Jepang yang benar.`, options:{A:`太い(ふとい)`,B:`長い(ながい)`,C:`医者(いしゃ)`,D:`右側(みぎがわ)`}, answer:'A', explanation:`Gemuk = 太い(ふとい) (Bab 15)` },
+  { id:93, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n長い(ながい)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Dokter`,B:`Sebelah Kanan`,C:`Panjang`,D:`Barang Bawaan`}, answer:'C', explanation:`長い = Panjang (Bab 15)` },
+  { id:94, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nDokter\n\nPilih bahasa Jepang yang benar.`, options:{A:`医者(いしゃ)`,B:`右側(みぎがわ)`,C:`左側(ひだりがわ)`,D:`荷物(にもつ)`}, answer:'A', explanation:`Dokter = 医者(いしゃ) (Bab 15)` },
+  { id:95, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n歌います(うたいます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Membuka`,B:`Bekerja`,C:`Bernyanyi`,D:`Tinggal`}, answer:'C', explanation:`歌います = Bernyanyi (Bab 15)` },
+  { id:96, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMembuka\n\nPilih bahasa Jepang yang benar.`, options:{A:`開けます(あけます)`,B:`勤めます(つとめます)`,C:`住みます(すみます)`,D:`触ります(さわります)`}, answer:'A', explanation:`Membuka = 開けます (Bab 15)` },
+  { id:97, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n勤めます(つとめます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Tinggal`,B:`Menyentuh`,C:`Bekerja`,D:`Memakai (Sepatu)`}, answer:'C', explanation:`勤めます = Bekerja (Bab 15)` },
+  { id:98, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nTinggal / Menetap\n\nPilih bahasa Jepang yang benar.`, options:{A:`住みます(すみます)`,B:`触ります(さわります)`,C:`掃きます(はきます)`,D:`知ります(しります)`}, answer:'A', explanation:`Tinggal = 住みます (Bab 15)` },
+  { id:99, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n置きます(おきます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Melewati`,B:`Meletakkan`,C:`Masuk`,D:`Menjual`}, answer:'B', explanation:`置きます = Meletakkan (Bab 15)` },
+  { id:100, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMenutup\n\nPilih bahasa Jepang yang benar.`, options:{A:`閉めます(しめます)`,B:`結婚します(けっこんします)`,C:`集まります(あつまります)`,D:`売ります(うります)`}, answer:'A', explanation:`Menutup = 閉めます (Bab 15)` },
+
+  // ===== BAB 16 (101-120) =====
+  { id:101, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nカーテン\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Korden / Tirai`,B:`Nasi Kare`,C:`Kue`,D:`Shower`}, answer:'A', explanation:`カーテン = Korden / Tirai (Bab 16)` },
+  { id:102, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nNasi Kare\n\nPilih bahasa Jepang yang benar.`, options:{A:`カレーライス`,B:`ケーキ`,C:`シャワー`,D:`ダンス`}, answer:'A', explanation:`Nasi Kare = カレーライス (Bab 16)` },
+  { id:103, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nケーキ\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Shower`,B:`Dansa`,C:`Kue`,D:`Halte Bus`}, answer:'C', explanation:`ケーキ = Kue (Bab 16)` },
+  { id:104, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nShower\n\nPilih bahasa Jepang yang benar.`, options:{A:`シャワー`,B:`ダンス`,C:`バス停(バスてい)`,D:`マイク`}, answer:'A', explanation:`Shower = シャワー (Bab 16)` },
+  { id:105, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nダンス\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Halte Bus`,B:`Microphone`,C:`Dansa`,D:`Bak Berendam`}, answer:'C', explanation:`ダンス = Dansa (Bab 16)` },
+  { id:106, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nHalte Bus\n\nPilih bahasa Jepang yang benar.`, options:{A:`バス停(バスてい)`,B:`マイク`,C:`お風呂(おふろ)`,D:`顔(かお)`}, answer:'A', explanation:`Halte Bus = バス停(バスてい) (Bab 16)` },
+  { id:107, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n顔(かお)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Cermin`,B:`Warna`,C:`Muka / Wajah`,D:`Jalan`}, answer:'C', explanation:`顔(かお) = Muka / Wajah (Bab 16)` },
+  { id:108, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nCermin\n\nPilih bahasa Jepang yang benar.`, options:{A:`鏡(かがみ)`,B:`色(いろ)`,C:`道(みち)`,D:`髪(かみ)`}, answer:'A', explanation:`Cermin = 鏡(かがみ) (Bab 16)` },
+  { id:109, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n色(いろ)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Jalan`,B:`Rambut`,C:`Warna`,D:`Hidung`}, answer:'C', explanation:`色(いろ) = Warna (Bab 16)` },
+  { id:110, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nJalan\n\nPilih bahasa Jepang yang benar.`, options:{A:`道(みち)`,B:`髪(かみ)`,C:`鼻(はな)`,D:`髭(ひげ)`}, answer:'A', explanation:`Jalan = 道(みち) (Bab 16)` },
+  { id:111, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n髪(かみ)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Hidung`,B:`Kumis`,C:`Rambut`,D:`Mata`}, answer:'C', explanation:`髪(かみ) = Rambut (Bab 16)` },
+  { id:112, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nHidung\n\nPilih bahasa Jepang yang benar.`, options:{A:`鼻(はな)`,B:`髭(ひげ)`,C:`目(め)`,D:`狭い(せまい)`}, answer:'A', explanation:`Hidung = 鼻(はな) (Bab 16)` },
+  { id:113, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n狭い(せまい)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Bahaya`,B:`Anak-anak`,C:`Sempit`,D:`Kuat`}, answer:'C', explanation:`狭い = Sempit (Bab 16)` },
+  { id:114, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBahaya\n\nPilih bahasa Jepang yang benar.`, options:{A:`危険(きけん)`,B:`子供(こども)`,C:`丈夫(じょうぶ)`,D:`人形(にんぎょう)`}, answer:'A', explanation:`Bahaya = 危険(きけん) (Bab 16)` },
+  { id:115, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n乗ります(のります)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Mencuci`,B:`Memperbaiki`,C:`Naik`,D:`Mencukur`}, answer:'C', explanation:`乗ります = Naik (Bab 16)` },
+  { id:116, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMencuci\n\nPilih bahasa Jepang yang benar.`, options:{A:`洗います(あらいます)`,B:`直します(なおします)`,C:`剃ります(そります)`,D:`渡ります(わたります)`}, answer:'A', explanation:`Mencuci = 洗います (Bab 16)` },
+  { id:117, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n磨きます(みがきます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Mandi`,B:`Menggosok`,C:`Menelepon`,D:`Memastikan`}, answer:'B', explanation:`磨きます = Menggosok (Bab 16)` },
+  { id:118, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMandi\n\nPilih bahasa Jepang yang benar.`, options:{A:`浴びます(あびます)`,B:`電話(でんわ)をかけます`,C:`確認します(かくにんします)`,D:`散歩します(さんぽします)`}, answer:'A', explanation:`Mandi = 浴びます (Bab 16)` },
+  { id:119, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n準備します(じゅんびします)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Melapor`,B:`Mempersiapkan`,C:`Berganti Kendaraan`,D:`Berbelanja`}, answer:'B', explanation:`準備します = Mempersiapkan (Bab 16)` },
+  { id:120, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMelapor\n\nPilih bahasa Jepang yang benar.`, options:{A:`報告します(ほうこくします)`,B:`乗り換えます(のりかえます)`,C:`買い物します(かいものします)`,D:`後片付け(あとかたづけ)`}, answer:'A', explanation:`Melapor = 報告します (Bab 16)` },
+
+  // ===== BAB 17 (121-140) =====
+  { id:121, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nカード\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Kartu`,B:`Saklar`,C:`Helm`,D:`Sabuk Konveyor`}, answer:'A', explanation:`カード = Kartu (Bab 17)` },
+  { id:122, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nSaklar\n\nPilih bahasa Jepang yang benar.`, options:{A:`スイッチ`,B:`ヘルメット`,C:`ベルトコンベヤー`,D:`ペンケース`}, answer:'A', explanation:`Saklar = スイッチ (Bab 17)` },
+  { id:123, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nヘルメット\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Sabuk Konveyor`,B:`Kotak Pensil`,C:`Helm`,D:`Menyimpan`}, answer:'C', explanation:`ヘルメット = Helm (Bab 17)` },
+  { id:124, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nSabuk Konveyor\n\nPilih bahasa Jepang yang benar.`, options:{A:`ベルトコンベヤー`,B:`ペンケース`,C:`しまいます`,D:`なります`}, answer:'A', explanation:`Sabuk Konveyor = ベルトコンベヤー (Bab 17)` },
+  { id:125, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nしまいます\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Menjadi`,B:`Tombol`,C:`Menyimpan`,D:`Api`}, answer:'C', explanation:`しまいます = Menyimpan (Bab 17)` },
+  { id:126, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMenjadi\n\nPilih bahasa Jepang yang benar.`, options:{A:`なります`,B:`ボタン`,C:`火(ひ)`,D:`事(こと)`}, answer:'A', explanation:`Menjadi = なります (Bab 17)` },
+  { id:127, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nボタン\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Api`,B:`Hal`,C:`Tombol`,D:`Yang Lain`}, answer:'C', explanation:`ボタン = Tombol (Bab 17)` },
+  { id:128, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nApi\n\nPilih bahasa Jepang yang benar.`, options:{A:`火(ひ)`,B:`事(こと)`,C:`他の(ほかの)`,D:`何でも(なにでも)`}, answer:'A', explanation:`Api = 火(ひ) (Bab 17)` },
+  { id:129, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n危ない(あぶない)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Dilarang Merokok`,B:`Larangan`,C:`Berbahaya`,D:`Gula`}, answer:'C', explanation:`危ない = Berbahaya (Bab 17)` },
+  { id:130, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nDilarang Merokok\n\nPilih bahasa Jepang yang benar.`, options:{A:`禁煙(きんえん)`,B:`禁止(きんし)`,C:`佐藤(さとう)`,D:`自分(じぶん)`}, answer:'A', explanation:`Dilarang Merokok = 禁煙(きんえん) (Bab 17)` },
+  { id:131, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n禁止(きんし)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Gula`,B:`Diri Sendiri`,C:`Larangan`,D:`Lampu Lalu Lintas`}, answer:'C', explanation:`禁止(きんし) = Larangan (Bab 17)` },
+  { id:132, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nGula\n\nPilih bahasa Jepang yang benar.`, options:{A:`佐藤(さとう)`,B:`自分(じぶん)`,C:`信号(しんごう)`,D:`切手(きって)`}, answer:'A', explanation:`Gula = 佐藤(さとう) (Bab 17)` },
+  { id:133, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n大切(たいせつ)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Buku Harian`,B:`Urutan Nomor`,C:`Penting / Berharga`,D:`Pelindung Kepala`}, answer:'C', explanation:`大切 = Penting / Berharga (Bab 17)` },
+  { id:134, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBuku Harian / Diary\n\nPilih bahasa Jepang yang benar.`, options:{A:`日記(にっき)`,B:`番号順(ばんごうじゅん)`,C:`保護帽(ほごぼう)`,D:`火気厳禁(かきげんきん)`}, answer:'A', explanation:`Buku Harian = 日記(にっき) (Bab 17)` },
+  { id:135, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n作ります(つくります)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Mentaati`,B:`Berlari`,C:`Membuat`,D:`Melepas Pakaian`}, answer:'C', explanation:`作ります = Membuat (Bab 17)` },
+  { id:136, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMentaati\n\nPilih bahasa Jepang yang benar.`, options:{A:`守ります(まもります)`,B:`走ります(はしります)`,C:`脱ぎます(ぬぎます)`,D:`渡します(わたします)`}, answer:'A', explanation:`Mentaati = 守ります (Bab 17)` },
+  { id:137, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n走ります(はしります)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Melepas Pakaian`,B:`Menyerahkan`,C:`Berlari`,D:`Memakai (Topi)`}, answer:'C', explanation:`走ります = Berlari (Bab 17)` },
+  { id:138, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMembayar\n\nPilih bahasa Jepang yang benar.`, options:{A:`払います(はらいます)`,B:`忘れます(わすれます)`,C:`立ちます(たちます)`,D:`止まります(とまります)`}, answer:'A', explanation:`Membayar = 払います (Bab 17)` },
+  { id:139, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n忘れます(わすれます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Berdiri`,B:`Berhenti`,C:`Lupa`,D:`Lembur`}, answer:'C', explanation:`忘れます = Lupa (Bab 17)` },
+  { id:140, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBerdiri\n\nPilih bahasa Jepang yang benar.`, options:{A:`立ちます(たちます)`,B:`止まります(とまります)`,C:`残業します(ざんぎょうします)`,D:`心配します(しんぱいします)`}, answer:'A', explanation:`Berdiri = 立ちます (Bab 17)` },
+
+  // ===== BAB 18 (141-160) =====
+  { id:141, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nガス\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Gas`,B:`Gitar`,C:`Mengetuk`,D:`Pingpong`}, answer:'A', explanation:`ガス = Gas (Bab 18)` },
+  { id:142, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nGitar\n\nPilih bahasa Jepang yang benar.`, options:{A:`ギター`,B:`ノックします`,C:`ピンポン`,D:`ボーリング`}, answer:'A', explanation:`Gitar = ギター (Bab 18)` },
+  { id:143, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nノックします\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Pingpong`,B:`Bowling`,C:`Mengetuk`,D:`Dengan Baik`}, answer:'C', explanation:`ノックします = Mengetuk (Bab 18)` },
+  { id:144, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nPingpong\n\nPilih bahasa Jepang yang benar.`, options:{A:`ピンポン`,B:`ボーリング`,C:`ちゃんと`,D:`もとせん`}, answer:'A', explanation:`Pingpong = ピンポン (Bab 18)` },
+  { id:145, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nボーリング\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Dengan Baik`,B:`Kran Utama`,C:`Bowling`,D:`Pancing`}, answer:'C', explanation:`ボーリング = Bowling (Bab 18)` },
+  { id:146, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nDengan Baik / Teliti\n\nPilih bahasa Jepang yang benar.`, options:{A:`ちゃんと`,B:`もとせん`,C:`釣り(つり)`,D:`必ず(かならず)`}, answer:'A', explanation:`Dengan Baik = ちゃんと (Bab 18)` },
+  { id:147, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nもとせん\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Pancing`,B:`Pasti`,C:`Kran Utama`,D:`Sampah Tidak Bisa Dibakar`}, answer:'C', explanation:`もとせん = Kran Utama (Bab 18)` },
+  { id:148, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nPancing\n\nPilih bahasa Jepang yang benar.`, options:{A:`釣り(つり)`,B:`必ず(かならず)`,C:`燃えないゴミ(もえないゴミ)`,D:`燃えるゴミ(もえるゴミ)`}, answer:'A', explanation:`Pancing = 釣り(つり) (Bab 18)` },
+  { id:149, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n必ず(かならず)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Sampah Tidak Bisa Dibakar`,B:`Sampah Bisa Dibakar`,C:`Pasti / Harus`,D:`Pulang ke Tanah Air`}, answer:'C', explanation:`必ず = Pasti / Harus (Bab 18)` },
+  { id:150, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nSampah Tidak Bisa Dibakar\n\nPilih bahasa Jepang yang benar.`, options:{A:`燃えないゴミ(もえないゴミ)`,B:`燃えるゴミ(もえるゴミ)`,C:`帰国(きこく)`,D:`手順(てじゅん)`}, answer:'A', explanation:`Sampah Tidak Bisa Dibakar = 燃えないゴミ (Bab 18)` },
+  { id:151, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n燃えるゴミ(もえるゴミ)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Pulang ke Tanah Air`,B:`Prosedur`,C:`Sampah Bisa Dibakar`,D:`Hobi`}, answer:'C', explanation:`燃えるゴミ = Sampah Bisa Dibakar (Bab 18)` },
+  { id:152, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nPulang ke Tanah Air\n\nPilih bahasa Jepang yang benar.`, options:{A:`帰国(きこく)`,B:`手順(てじゅん)`,C:`趣味(しゅみ)`,D:`出発(しゅっぱつ)`}, answer:'A', explanation:`Pulang ke Tanah Air = 帰国(きこく) (Bab 18)` },
+  { id:153, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n手順(てじゅん)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Hobi`,B:`Keberangkatan`,C:`Prosedur / Urutan`,D:`Hasil / Nilai`}, answer:'C', explanation:`手順 = Prosedur / Urutan (Bab 18)` },
+  { id:154, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nHobi\n\nPilih bahasa Jepang yang benar.`, options:{A:`趣味(しゅみ)`,B:`出発(しゅっぱつ)`,C:`成績(せいせき)`,D:`大会(たいかい)`}, answer:'A', explanation:`Hobi = 趣味(しゅみ) (Bab 18)` },
+  { id:155, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n引きます(ひきます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Berenang`,B:`Berfikir`,C:`Bermain Musik`,D:`Mengikuti`}, answer:'C', explanation:`引きます = Bermain Musik (Bab 18)` },
+  { id:156, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBerenang\n\nPilih bahasa Jepang yang benar.`, options:{A:`泳ぎます(およぎます)`,B:`考えます(かんがえます)`,C:`受けます(うけます)`,D:`出来ます(できます)`}, answer:'A', explanation:`Berenang = 泳ぎます (Bab 18)` },
+  { id:157, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n考えます(かんがえます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Mengikuti`,B:`Jadi / Bisa`,C:`Berfikir / Mengira`,D:`Memberi Salam`}, answer:'C', explanation:`考えます = Berfikir / Mengira (Bab 18)` },
+  { id:158, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMengikuti / Menempuh\n\nPilih bahasa Jepang yang benar.`, options:{A:`受けます(うけます)`,B:`出来ます(できます)`,C:`挨拶します(あいさつします)`,D:`点検します(てんけんします)`}, answer:'A', explanation:`Mengikuti = 受けます (Bab 18)` },
+  { id:159, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n出来ます(できます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Memberi Salam`,B:`Memeriksa`,C:`Jadi / Dapat / Bisa`,D:`Membongkar`}, answer:'C', explanation:`出来ます = Jadi / Dapat / Bisa (Bab 18)` },
+  { id:160, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMemberi Salam\n\nPilih bahasa Jepang yang benar.`, options:{A:`挨拶します(あいさつします)`,B:`点検します(てんけんします)`,C:`分解します(ぶんかいします)`,D:`ガス`}, answer:'A', explanation:`Memberi Salam = 挨拶します (Bab 18)` },
+
+  // ===== BAB 19 (161-180) =====
+  { id:161, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nストーブ\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Alat Pemanas Ruangan`,B:`Meja Makan`,C:`Disneyland`,D:`Sedikit Demi Sedikit`}, answer:'A', explanation:`ストーブ = Alat Pemanas Ruangan (Bab 19)` },
+  { id:162, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMeja Makan\n\nPilih bahasa Jepang yang benar.`, options:{A:`テーブル`,B:`ディズニーランド`,C:`だんだん`,D:`お腹(おなか)がいっぱいです`}, answer:'A', explanation:`Meja Makan = テーブル (Bab 19)` },
+  { id:163, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nディズニーランド\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Sedikit Demi Sedikit`,B:`Kenyang`,C:`Disneyland`,D:`Nenek`}, answer:'C', explanation:`ディズニーランド = Disneyland (Bab 19)` },
+  { id:164, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nSedikit Demi Sedikit\n\nPilih bahasa Jepang yang benar.`, options:{A:`だんだん`,B:`お腹(おなか)がいっぱいです`,C:`お祖母さん(おばあさん)`,D:`海(うみ)`}, answer:'A', explanation:`Sedikit Demi Sedikit = だんだん (Bab 19)` },
+  { id:165, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nお腹(おなか)がいっぱいです\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Nenek`,B:`Laut`,C:`Kenyang`,D:`Tenggorokan`}, answer:'C', explanation:`お腹がいっぱいです = Kenyang (Bab 19)` },
+  { id:166, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nNenek (Orang Lain)\n\nPilih bahasa Jepang yang benar.`, options:{A:`お祖母さん(おばあさん)`,B:`海(うみ)`,C:`喉(のど)`,D:`雪(ゆき)`}, answer:'A', explanation:`Nenek = お祖母さん(おばあさん) (Bab 19)` },
+  { id:167, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n海(うみ)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Tenggorokan`,B:`Salju`,C:`Laut`,D:`Kapal Laut`}, answer:'C', explanation:`海(うみ) = Laut (Bab 19)` },
+  { id:168, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nTenggorokan\n\nPilih bahasa Jepang yang benar.`, options:{A:`喉(のど)`,B:`雪(ゆき)`,C:`船(ふね)`,D:`風(かぜ)`}, answer:'A', explanation:`Tenggorokan = 喉(のど) (Bab 19)` },
+  { id:169, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n雪(ゆき)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Kapal Laut`,B:`Angin`,C:`Salju`,D:`Pohon`}, answer:'C', explanation:`雪(ゆき) = Salju (Bab 19)` },
+  { id:170, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nKapal Laut\n\nPilih bahasa Jepang yang benar.`, options:{A:`船(ふね)`,B:`風(かぜ)`,C:`木(き)`,D:`火事(かじ)`}, answer:'A', explanation:`Kapal Laut = 船(ふね) (Bab 19)` },
+  { id:171, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n風(かぜ)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Pohon`,B:`Kebakaran`,C:`Angin`,D:`Tadi Malam`}, answer:'C', explanation:`風(かぜ) = Angin (Bab 19)` },
+  { id:172, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nPohon\n\nPilih bahasa Jepang yang benar.`, options:{A:`木(き)`,B:`火事(かじ)`,C:`昨夜(ゆうべ)`,D:`事故(じこ)`}, answer:'A', explanation:`Pohon = 木(き) (Bab 19)` },
+  { id:173, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n火事(かじ)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Tadi Malam`,B:`Kecelakaan`,C:`Kebakaran`,D:`Angin Topan`}, answer:'C', explanation:`火事(かじ) = Kebakaran (Bab 19)` },
+  { id:174, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nTadi Malam\n\nPilih bahasa Jepang yang benar.`, options:{A:`昨夜(ゆうべ)`,B:`事故(じこ)`,C:`台風(たいふう)`,D:`地震(じしん)`}, answer:'A', explanation:`Tadi Malam = 昨夜(ゆうべ) (Bab 19)` },
+  { id:175, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n死にます(しにます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Terbakar`,B:`Mendaki`,C:`Meninggal Dunia`,D:`Terbang`}, answer:'C', explanation:`死にます = Meninggal Dunia (Bab 19)` },
+  { id:176, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nTerbakar\n\nPilih bahasa Jepang yang benar.`, options:{A:`焼けます(やけます)`,B:`上ります(のぼります)`,C:`飛びます(とびます)`,D:`退院します(たいいんします)`}, answer:'A', explanation:`Terbakar = 焼けます (Bab 19)` },
+  { id:177, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n上ります(のぼります)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Terbang`,B:`Keluar dari RS`,C:`Mendaki / Memanjat`,D:`Masuk RS`}, answer:'C', explanation:`上ります = Mendaki / Memanjat (Bab 19)` },
+  { id:178, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nTerbang / Melayang\n\nPilih bahasa Jepang yang benar.`, options:{A:`飛びます(とびます)`,B:`退院します(たいいんします)`,C:`入院します(にゅういんします)`,D:`落とします(おとします)`}, answer:'A', explanation:`Terbang = 飛びます (Bab 19)` },
+  { id:179, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n落とします(おとします)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Haus`,B:`Menjatuhkan`,C:`Kenyang`,D:`Meninggal`}, answer:'B', explanation:`落とします = Menjatuhkan (Bab 19)` },
+  { id:180, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nHaus\n\nPilih bahasa Jepang yang benar.`, options:{A:`喉が渇きます(のどがかわきます)`,B:`お腹(おなか)がいっぱいです`,C:`死にます(しにます)`,D:`焼けます(やけます)`}, answer:'A', explanation:`Haus = 喉が渇きます (Bab 19)` },
+
+  // ===== BAB 20 (181-200) =====
+  { id:181, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nてつくず\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Sampah Serbuk Besi`,B:`Oli / Pelumas`,C:`Stress`,D:`Mata Bor`}, answer:'A', explanation:`てつくず = Sampah Serbuk Besi (Bab 20)` },
+  { id:182, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nOli / Pelumas\n\nPilih bahasa Jepang yang benar.`, options:{A:`オイル`,B:`ストレス`,C:`ドリル`,D:`レバー`}, answer:'A', explanation:`Oli = オイル (Bab 20)` },
+  { id:183, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nストレス\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Mata Bor`,B:`Tuas`,C:`Stress`,D:`Sebentar`}, answer:'C', explanation:`ストレス = Stress (Bab 20)` },
+  { id:184, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMata Bor\n\nPilih bahasa Jepang yang benar.`, options:{A:`ドリル`,B:`レバー`,C:`ちょっと`,D:`穴(あな)`}, answer:'A', explanation:`Mata Bor = ドリル (Bab 20)` },
+  { id:185, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\nレバー\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Sebentar`,B:`Lubang`,C:`Tuas`,D:`Membuang Ingus`}, answer:'C', explanation:`レバー = Tuas (Bab 20)` },
+  { id:186, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nSebentar / Sedikit\n\nPilih bahasa Jepang yang benar.`, options:{A:`ちょっと`,B:`穴(あな)`,C:`鼻(はな)をかみます`,D:`間隔(かんかく)`}, answer:'A', explanation:`Sebentar = ちょっと (Bab 20)` },
+  { id:187, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n穴(あな)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Membuang Ingus`,B:`Jarak`,C:`Lubang`,D:`Bahan Baku`}, answer:'C', explanation:`穴(あな) = Lubang (Bab 20)` },
+  { id:188, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMembuang Ingus\n\nPilih bahasa Jepang yang benar.`, options:{A:`鼻(はな)をかみます`,B:`間隔(かんかく)`,C:`材料(ざいりょう)`,D:`順番(じゅんばん)`}, answer:'A', explanation:`Membuang Ingus = 鼻(はな)をかみます (Bab 20)` },
+  { id:189, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n間隔(かんかく)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Bahan Baku`,B:`Urutan`,C:`Jarak`,D:`Pajak`}, answer:'C', explanation:`間隔(かんかく) = Jarak (Bab 20)` },
+  { id:190, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nBahan Baku / Mentah\n\nPilih bahasa Jepang yang benar.`, options:{A:`材料(ざいりょう)`,B:`順番(じゅんばん)`,C:`税金(ぜいきん)`,D:`大声(おおごえ)`}, answer:'A', explanation:`Bahan Baku = 材料(ざいりょう) (Bab 20)` },
+  { id:191, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n順番(じゅんばん)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Pajak`,B:`Suara Keras`,C:`Urutan`,D:`Plat Besi`}, answer:'C', explanation:`順番(じゅんばん) = Urutan (Bab 20)` },
+  { id:192, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nPajak\n\nPilih bahasa Jepang yang benar.`, options:{A:`税金(ぜいきん)`,B:`大声(おおごえ)`,C:`鉄板(てっぱん)`,D:`不満(ふまん)`}, answer:'A', explanation:`Pajak = 税金(ぜいきん) (Bab 20)` },
+  { id:193, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n下げます(さげます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Menangis`,B:`Menurunkan`,C:`Meminta Maaf`,D:`Menghentikan`}, answer:'B', explanation:`下げます = Menurunkan (Bab 20)` },
+  { id:194, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMenangis\n\nPilih bahasa Jepang yang benar.`, options:{A:`泣きます(なきます)`,B:`謝ります(あやまります)`,C:`止めます(とめます)`,D:`笑います(わらいます)`}, answer:'A', explanation:`Menangis = 泣きます (Bab 20)` },
+  { id:195, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n謝ります(あやまります)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Menghentikan`,B:`Tertawa`,C:`Meminta Maaf`,D:`Berisik`}, answer:'C', explanation:`謝ります = Meminta Maaf (Bab 20)` },
+  { id:196, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMenghentikan\n\nPilih bahasa Jepang yang benar.`, options:{A:`止めます(とめます)`,B:`笑います(わらいます)`,C:`騒ぎます(さわぎます)`,D:`退けます(どけます)`}, answer:'A', explanation:`Menghentikan = 止めます (Bab 20)` },
+  { id:197, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n笑います(わらいます)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Berisik`,B:`Memindahkan`,C:`Tertawa`,D:`Marah`}, answer:'C', explanation:`笑います = Tertawa (Bab 20)` },
+  { id:198, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMarah\n\nPilih bahasa Jepang yang benar.`, options:{A:`怒ります(おこります)`,B:`解消します(かいしょうします)`,C:`取り替えます(とりかえます)`,D:`下げます(さげます)`}, answer:'A', explanation:`Marah = 怒ります (Bab 20)` },
+  { id:199, type:'kotoba_kanji', question:`Apa arti dari kata ini?\n\n解消します(かいしょうします)\n\nPilih arti bahasa Indonesia yang benar.`, options:{A:`Menukar / Mengganti`,B:`Menghilangkan`,C:`Menurunkan`,D:`Menangis`}, answer:'B', explanation:`解消します = Menghilangkan (Bab 20)` },
+  { id:200, type:'kotoba_kanji', question:`Apa bahasa Jepang dari kata ini?\n\nMenukar / Mengganti\n\nPilih bahasa Jepang yang benar.`, options:{A:`取り替えます(とりかえます)`,B:`下げます(さげます)`,C:`泣きます(なきます)`,D:`謝ります(あやまります)`}, answer:'A', explanation:`Menukar = 取り替えます (Bab 20)` }
+];
+
+// ============================================================
+// ====== MAPPING OTOMATIS → FORMAT INTERNAL SISTEM ==========
+// ============================================================
+const QUESTIONS = RAW_QUESTIONS.map(rq => {
+  const OPT_KEYS = ['A','B','C','D'];
+  const options = OPT_KEYS.map(k => rq.options[k]);
+  const ansIdx = OPT_KEYS.indexOf(rq.answer);
+  let qText = rq.question;
+  let t = rq.t;
+
+  if (rq.passageId && PASSAGES[rq.passageId]) {
+    const passLen = PASSAGES[rq.passageId].length;
+    qText = `【読解 ${rq.passageId}】\n${PASSAGES[rq.passageId]}\n\n■ 質問：${rq.question}`;
+    if (!t) t = Math.min(120, 60 + Math.ceil(passLen / 5));
+  } else if (rq.type === 'hyougen') {
+    if (!t) t = 60;
+  }
+  return { q: qText, o: options, a: ansIdx, p: rq.explanation, t };
+});
+
+// ============================================================
+// ====== IDENTITAS UJIAN ======
+// ============================================================
+const EXAM_CONFIG = { idManual: '', namaManual: '' };
+
+function generateExamFingerprint() {
+  const str = JSON.stringify(QUESTIONS.map(q => ({ q: q.q, o: q.o, a: q.a })));
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash = hash & hash;
+  }
+  return 'UJIAN-' + Math.abs(hash).toString(36).toUpperCase();
+}
+
+function getExamInfo() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlUjian = urlParams.get('ujian');
+  const urlNama = urlParams.get('nama');
+  if (urlUjian) {
+    return { id: urlUjian.replace(/[^a-zA-Z0-9_\-]/g, ''), nama: urlNama || urlUjian, auto: false };
+  }
+  if (EXAM_CONFIG.idManual) {
+    return { id: EXAM_CONFIG.idManual, nama: EXAM_CONFIG.namaManual || EXAM_CONFIG.idManual, auto: false };
+  }
+  const fp = generateExamFingerprint();
+  return { id: fp, nama: `Ujian ${fp.replace('UJIAN-', '')}`, auto: true };
+}
+let CURRENT_EXAM = getExamInfo();
+
+function updateSessionUI() {
+  document.getElementById('session-id-display').textContent = CURRENT_SESSION;
+  const box = document.querySelector('.session-box');
+  if (box && !document.getElementById('exam-info-display')) {
+    const div = document.createElement('div');
+    div.id = 'exam-info-display';
+    div.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px dashed #dde1ff;font-size:0.85em;color:#555;';
+    div.innerHTML = `📝 Ujian: <strong style="color:#667eea;">${CURRENT_EXAM.nama}</strong><br>
+      <span style="font-size:0.9em;color:#888;">ID: <code>${CURRENT_EXAM.id}</code>
+      ${CURRENT_EXAM.auto ? '(otomatis dari soal)' : '(manual)'}</span>`;
+    box.appendChild(div);
+  }
+}
+
+function copySessionLink() {
+  const url = new URL(window.location.href);
+  url.searchParams.set('sesi', CURRENT_SESSION);
+  url.searchParams.set('ujian', CURRENT_EXAM.id);
+  url.searchParams.set('nama', CURRENT_EXAM.nama);
+  const link = url.toString();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(() => {
+      alert('✅ Link Ujian Berhasil Disalin!\n\n📝 Ujian: ' + CURRENT_EXAM.nama
+        + '\n🗂️ ID: ' + CURRENT_EXAM.id
+        + '\n🔗 Sesi: ' + CURRENT_SESSION
+        + '\n\nLink:\n' + link);
+    }).catch(() => prompt('Salin link ini secara manual:', link));
+  } else {
+    prompt('Salin link ini secara manual:', link);
+  }
+}
+
+// ============================================================
+// ====== LOGIKA QUIZ ======
+// ============================================================
+const LABELS = ['A','B','C','D'];
+let current = 0, score = 0, answered = false;
+let order = [], userAnswers = [], examMode = false;
+let timerInterval = null, timeLeft = 0;
+let currentQ = null;
+
+function getQuestionTime(q) {
+  if (q.t && q.t > 0) return Math.max(CONFIG.minTimePerQuestion, q.t);
+  if (CONFIG.timePerQuestion > 0) return CONFIG.timePerQuestion;
+  const qLen = (q.q || '').length;
+  const oLen = (q.o || []).reduce((s, o) => s + (o || '').length, 0);
+  const totalLen = qLen + oLen;
+  const extra = Math.max(0, Math.ceil((totalLen - 80) / 20));
+  return Math.min(CONFIG.minTimePerQuestion + extra, CONFIG.maxTimePerQuestion);
+}
+
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e) { audioCtx = null; }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+function playTone(freq, duration, type='sine', vol=0.15) {
+  if (!CONFIG.soundEnabled || !audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+function soundCorrect() { initAudio(); playTone(660,0.12,'sine'); setTimeout(()=>playTone(880,0.18,'sine'),110); }
+function soundWrong()   { initAudio(); playTone(220,0.25,'sawtooth',0.12); }
+function soundTick()    { if (!CONFIG.soundEnabled || !audioCtx) return; playTone(1000,0.05,'square',0.05); }
+function soundCountdownBeep() { playTone(560, 0.14, 'sine', 0.13); }
+function soundCountdownGo() {
+  playTone(880, 0.15, 'sine', 0.16);
+  setTimeout(() => playTone(1180, 0.18, 'sine', 0.16), 120);
+  setTimeout(() => playTone(1480, 0.30, 'sine', 0.14), 250);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  ['menu-screen','quiz-screen','result-screen','lb-screen'].forEach(s => {
+    document.getElementById(s).classList.add('hidden');
+    document.getElementById(s).classList.remove('show');
+  });
+  document.getElementById(id).classList.remove('hidden');
+  if (id === 'result-screen') document.getElementById(id).classList.add('show');
+}
+
+let countdownActive = false;
+
+function runCountdown(onFinish) {
+  const overlay = document.getElementById('countdown-overlay');
+  const numEl   = document.getElementById('countdown-number');
+  if (!overlay || !numEl) { if (typeof onFinish === 'function') onFinish(); return; }
+  countdownActive = true;
+  const steps     = ['3', '2', '1', 'MULAI'];
+  const durations = [800, 800, 800, 950];
+  overlay.classList.remove('hidden');
+  let idx = 0;
+  function showStep() {
+    if (idx >= steps.length) {
+      overlay.classList.add('hidden');
+      countdownActive = false;
+      if (typeof onFinish === 'function') onFinish();
+      return;
+    }
+    const val = steps[idx];
+    numEl.textContent = val;
+    numEl.classList.toggle('word', val === 'MULAI');
+    numEl.classList.remove('pop');
+    void numEl.offsetWidth;
+    numEl.classList.add('pop');
+    if (val === 'MULAI') soundCountdownGo();
+    else                 soundCountdownBeep();
+    const wait = durations[idx];
+    idx++;
+    setTimeout(showStep, wait);
+  }
+  showStep();
+}
+
+function startQuiz(isExam) {
+  if (countdownActive) return;
+  studentName  = document.getElementById('student-name').value.trim();
+  studentClass = document.getElementById('student-class').value.trim();
+  if (!studentName || !studentClass) {
+    alert("Mohon isi Nama dan Kelas terlebih dahulu!");
+    return;
+  }
+  if (QUESTIONS.length === 0) {
+    alert('Belum ada soal. Silakan isi data soal terlebih dahulu di dalam kode HTML.');
+    return;
+  }
+  initAudio();
+  examMode = isExam;
+  current = 0; score = 0; answered = false;
+  userAnswers = [];
+  order = CONFIG.shuffleQuestions
+    ? shuffle(QUESTIONS.map((_, i) => i))
+    : QUESTIONS.map((_, i) => i);
+  showScreen('quiz-screen');
+  runCountdown(() => { renderQuestion(); });
+}
+
+function renderQuestion() {
+  answered = false;
+  const qIdx = order[current];
+  let q = QUESTIONS[qIdx];
+  let options = q.o.slice();
+  let correct = q.a;
+
+  if (CONFIG.shuffleOptions) {
+    const pairs = options.map((opt, i) => ({ opt, isCorrect: i === correct }));
+    const shuffled = shuffle(pairs);
+    options = shuffled.map(p => p.opt);
+    correct = shuffled.findIndex(p => p.isCorrect);
+  }
+
+  q = { ...q, o: options, a: correct };
+  currentQ = q;
+
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('progress-text').textContent = `Soal ${current + 1} / ${order.length}`;
+  document.getElementById('score-text').textContent = `Skor: ${score}`;
+  document.getElementById('progress-fill').style.width = `${(current / order.length) * 100}%`;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="label">${LABELS[i]}.</span> <span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, q);
+    container.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+  document.getElementById('next-btn').disabled = true;
+  document.getElementById('next-btn').textContent = current === order.length - 1 ? 'Lihat Hasil →' : 'Lanjut →';
+
+  startTimer(q);
+}
+
+function startTimer(q) {
+  clearInterval(timerInterval);
+  const timerEl = document.getElementById('timer-display');
+  const total = getQuestionTime(q);
+  if (total <= 0) { timerEl.style.display = 'none'; return; }
+  timerEl.style.display = 'inline-block';
+  timeLeft = total;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 5 && timeLeft > 0) soundTick();
+    if (timeLeft <= 0) { clearInterval(timerInterval); timeOut(); }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const el = document.getElementById('timer-display');
+  el.textContent = `⏱️ ${timeLeft}s`;
+  el.classList.toggle('warning', timeLeft <= 5);
+}
+
+function timeOut() {
+  if (answered) return;
+  answered = true;
+  const q = currentQ;
+  const qIdx = order[current];
+  userAnswers.push({ qIdx, selected: -1, correct: q.a, isCorrect: false, timedOut: true });
+  document.querySelectorAll('.option').forEach((el, i) => {
+    el.classList.add('disabled');
+    if (i === q.a) el.classList.add('correct');
+  });
+  if (!examMode) {
+    soundWrong();
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback show wrong';
+    fb.innerHTML = `⏰ Waktu habis! Jawaban benar: <b>${LABELS[q.a]}. ${q.o[q.a]}</b>${q.p ? `<small>💡 ${q.p}</small>` : ''}`;
+  }
+  document.getElementById('next-btn').disabled = false;
+  document.getElementById('score-text').textContent = `Skor: ${score}`;
+}
+
+function selectAnswer(selected, q) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const qIdx = order[current];
+  const correct = q.a;
+  const options = document.querySelectorAll('.option');
+
+  if (examMode) {
+    options.forEach((el, i) => {
+      el.classList.add('disabled');
+      if (i === selected) el.classList.add('selected');
+    });
+    if (selected === correct) score++;
+    userAnswers.push({ qIdx, selected, correct, isCorrect: selected === correct });
+  } else {
+    options.forEach((el, i) => {
+      el.classList.add('disabled');
+      if (i === correct) el.classList.add('correct');
+      if (i === selected && i !== correct) el.classList.add('wrong');
+    });
+    const isCorrect = selected === correct;
+    if (isCorrect) { score++; soundCorrect(); } else soundWrong();
+    userAnswers.push({ qIdx, selected, correct, isCorrect });
+
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+    fb.innerHTML = isCorrect
+      ? `✅ Benar!${q.p ? `<small>💡 ${q.p}</small>` : ''}`
+      : `❌ Salah. Jawaban benar: <b>${LABELS[correct]}. ${q.o[correct]}</b>${q.p ? `<small>💡 ${q.p}</small>` : ''}`;
+  }
+
+  document.getElementById('score-text').textContent = `Skor: ${score}`;
+  document.getElementById('next-btn').disabled = false;
+}
+
+document.getElementById('next-btn').onclick = () => {
+  current++;
+  if (current >= order.length) showResult();
+  else renderQuestion();
+};
+
+function showResult() {
+  clearInterval(timerInterval);
+  showScreen('result-screen');
+  const pct = Math.round((score / order.length) * 100);
+  document.getElementById('final-score').textContent = `${score} / ${order.length}`;
+  let msg = '';
+  if (pct >= 90) msg = '🌟 Luar biasa! Pemahaman kamu sangat bagus!';
+  else if (pct >= 70) msg = '👍 Bagus! Sedikit lagi sempurna.';
+  else if (pct >= 50) msg = '💪 Cukup baik. Terus berlatih!';
+  else msg = '📚 Jangan menyerah. Ulangi dan pelajari lagi!';
+
+  document.getElementById('final-detail').innerHTML =
+    `${pct}% benar<br>${msg}<br><small style="color:#999;">Sesi: ${CURRENT_SESSION} | Mode: ${examMode ? 'Ujian' : 'Latihan'} | Siswa: ${studentName} (${studentClass})</small>`;
+
+  const list = document.getElementById('review-list');
+  list.innerHTML = '<h3 style="margin-bottom:10px;color:#333;">Review Jawaban &amp; Penjelasan:</h3>';
+  let wrongNumbers = [];
+  userAnswers.forEach((ua, i) => {
+    const q = QUESTIONS[ua.qIdx];
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (ua.isCorrect ? 'correct' : 'wrong');
+    const yourAns = ua.selected === -1
+      ? '<span class="no">(tidak dijawab / waktu habis)</span>'
+      : `<span class="${ua.isCorrect ? 'ok' : 'no'}">${LABELS[ua.selected]}. ${q.o[ua.selected]}</span>`;
+    if (!ua.isCorrect) wrongNumbers.push(i + 1);
+    div.innerHTML = `
+      <div class="review-q">${i + 1}. ${q.q}</div>
+      <div class="review-a">
+        Jawabanmu: ${yourAns}
+        ${!ua.isCorrect ? ` | Benar: <span class="ok">${LABELS[ua.correct]}. ${q.o[ua.correct]}</span>` : ''}
+      </div>
+      ${q.p ? `<div class="review-p">💡 ${q.p}</div>` : ''}`;
+    list.appendChild(div);
+  });
+
+  saveToLeaderboard(score, order.length);
+  sendReportToGoogleSheets(score, order.length, pct, wrongNumbers.join(', '));
+}
+
+function sendReportToGoogleSheets(score, total, pct, wrongNumbers) {
+  const statusEl = document.getElementById('send-status');
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === 'URL_HASIL_DEPLOY_ANDA_DISINI') {
+    statusEl.textContent = "⚠️ Peringatan: URL Google Apps Script belum diatur.";
+    statusEl.style.color = "red";
+    return;
+  }
+  statusEl.textContent = "⏳ Mengirim laporan ke Google Sheets dan Email...";
+  statusEl.style.color = "#667eea";
+
+  const now = new Date();
+  const attemptId = 'ATT-' + now.getTime() + '-' + Math.random().toString(36).substring(2, 6);
+  const payload = {
+    sesi: CURRENT_SESSION,
+    ujianId: CURRENT_EXAM.id,
+    ujianNama: CURRENT_EXAM.nama,
+    attemptId,
+    tanggal: now.toLocaleDateString('id-ID'),
+    waktu: now.toLocaleTimeString('id-ID'),
+    nama: studentName,
+    kelas: studentClass,
+    kategori: "Irodori Pink & Kuning (Bab 11-20)",
+    mode: examMode ? "Ujian" : "Latihan",
+    skor: score, total, persentase: pct,
+    detailSalah: wrongNumbers || "Tidak ada"
+  };
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    statusEl.innerHTML = "✅ Laporan berhasil dikirim ke Google Sheets dan Email Guru!";
+    statusEl.style.color = "#28a745";
+  })
+  .catch((error) => {
+    console.error('Error!', error);
+    statusEl.textContent = "❌ Gagal mengirim laporan. Periksa koneksi internet.";
+    statusEl.style.color = "red";
+  });
+}
+
+function getLeaderboard() {
+  try { return JSON.parse(localStorage.getItem(CONFIG.leaderboardKey)) || []; }
+  catch(e) { return []; }
+}
+function saveToLeaderboard(sc, total) {
+  const entry = {
+    score: sc, total,
+    pct: Math.round((sc / total) * 100),
+    mode: examMode ? 'Ujian' : 'Latihan',
+    date: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
+  };
+  const lb = getLeaderboard();
+  lb.push(entry);
+  lb.sort((a, b) => b.pct - a.pct || b.score - a.score);
+  localStorage.setItem(CONFIG.leaderboardKey, JSON.stringify(lb.slice(0, CONFIG.maxLeaderboard)));
+}
+function renderLeaderboard() {
+  const lb = getLeaderboard();
+  const content = document.getElementById('lb-content');
+  if (lb.length === 0) {
+    content.innerHTML = '<p class="lb-empty">Belum ada skor tersimpan.<br>Selesaikan quiz dulu untuk masuk leaderboard!</p>';
+    return;
+  }
+  let html = '<table class="lb-table"><thead><tr><th>#</th><th>Skor</th><th>%</th><th>Mode</th><th>Tanggal</th></tr></thead><tbody>';
+  lb.forEach((e, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+    html += `<tr><td>${medal}</td><td>${e.score}/${e.total}</td><td>${e.pct}%</td><td>${e.mode}</td><td>${e.date}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  content.innerHTML = html;
+}
+
+document.getElementById('copy-session-btn').addEventListener('click', copySessionLink);
+document.getElementById('start-normal-btn').onclick = () => startQuiz(false);
+document.getElementById('start-exam-btn').onclick   = () => startQuiz(true);
+document.getElementById('restart-btn').onclick      = () => startQuiz(examMode);
+document.getElementById('back-menu-btn').onclick    = () => showScreen('menu-screen');
+document.getElementById('show-lb-btn').onclick      = () => { renderLeaderboard(); showScreen('lb-screen'); };
+document.getElementById('lb-back-btn').onclick      = () => showScreen('menu-screen');
+document.getElementById('clear-lb-btn').onclick     = () => {
+  if (confirm('Hapus semua skor di leaderboard?')) {
+    localStorage.removeItem(CONFIG.leaderboardKey);
+    renderLeaderboard();
+  }
+};
+
+function updateMenuInfo() {
+  const n = QUESTIONS.length;
+  document.getElementById('menu-subtitle').textContent = `${n} Soal • Referensi IRODORI (Bab 11–20)`;
+  document.getElementById('timer-badge').textContent = `⏱️ Min ${CONFIG.minTimePerQuestion}s (adaptif)`;
+}
+
+updateMenuInfo();
+updateSessionUI();
+showScreen('menu-screen');
+</script>
+</body>
+</html>
